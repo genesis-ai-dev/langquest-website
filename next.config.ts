@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // The share page from the 2026 film's QR code: a static page in public/share.html
+      { source: '/share', destination: '/share.html' },
       {
         source: '/supabase/:project/:path*',
         destination: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/:path*`

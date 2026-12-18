@@ -36,6 +36,11 @@ export default async function middleware(request: NextRequest) {
     request.nextUrl.searchParams.toString()
   );
 
+  // The share page (public/share.html, rewritten from /share in next.config.ts) has no locale prefix
+  if (request.nextUrl.pathname === '/share') {
+    return NextResponse.next();
+  }
+
   // Special handling for auth verification routes
   if (request.nextUrl.pathname.startsWith('/api/auth/verify')) {
     console.log('[MIDDLEWARE] Auth verify route detected, passing through');
