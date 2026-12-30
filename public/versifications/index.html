@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How all Bibles number their verses | LangQuest</title>
+    <meta
+      name="description"
+      content="Pictures of how more than 2,300 Bibles divide the same text into chapters and verses: where they join, skip or move verses."
+    />
+    <link rel="canonical" href="https://langquest.org/versifications" />
+    <meta property="og:title" content="How all Bibles number their verses" />
+    <meta
+      property="og:description"
+      content="Pictures of how more than 2,300 Bibles divide the same text into chapters and verses: where they join, skip or move verses."
+    />
+    <meta property="og:url" content="https://langquest.org/versifications" />
+    <meta
+      property="og:image"
+      content="https://langquest.org/versifications/share.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif&family=Manrope:wght@800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --color-fg: #1c1440;
+        --color-fg-muted: #5d5776;
+        --color-panel: #ffffff;
+        --color-bg: #faf8ff;
+        --color-border-line: #e4def7;
+        --color-ok: #008a17;
+        --color-bad: #c92f31;
+        --color-warn: #b07300;
+        --cds-chart-categorical-1: #257de0;
+        --cds-chart-categorical-2: #f47230;
+        --cds-chart-categorical-3: #00b894;
+        --cds-chart-categorical-4: #f2a600;
+        --cds-chart-categorical-5: #ee7fac;
+        --cds-chart-categorical-6: #008a17;
+        --cds-chart-categorical-7: #6a4ce2;
+        --cds-chart-categorical-8: #ec4647;
+        --cds-chart-status-critical: #dc3c3d;
+        --cds-chart-status-good: #0aac23;
+        --cds-chart-status-warning: #fbb315;
+        --cds-chart-muted: #c2c2c2;
+        --cds-chart-axis: #c2c2c2;
+        --cds-chart-grid: rgb(20 20 20 / 10%);
+        --cds-chart-reference: #878787;
+        --cds-chart-reference-tint: rgb(135 135 135 / 15%);
+        --cds-text-secondary: #5d5776;
+        --cds-surface-popover: #ffffff;
+        --cds-border: #e4def7;
+        --cds-shadow-popover: 0 8px 24px #0000001f, 0 2px 6px #00000014;
+        --cds-gap-xs: 0.5rem;
+        --cds-gap-sm: 0.75rem;
+        --cds-gap-md: 1rem;
+        --cds-gap-lg: 1.75rem;
+        --cds-gap-xl: 2.5rem;
+        --cds-pad-lg: 1rem;
+        --cds-radius: 0.5rem;
+        --cds-font-size-caption: 0.8125rem;
+        --cds-font-size-body: 1rem;
+        --cds-font-size-heading: 1.25rem;
+        --cds-font-weight-medium: 600;
+        --font-anthropic-sans: 'DM Sans', system-ui, sans-serif;
+        --font-anthropic-serif: 'Instrument Serif', Georgia, serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-anthropic-sans);
+      }
+      button,
+      select {
+        font-family: inherit;
+      }
+      main {
+        padding: 32px 20px 64px;
+      }
+      .site {
+        background: #110c26;
+        padding: 14px 20px;
+      }
+      .site a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 1180px;
+        margin: 0 auto;
+        min-height: 40px;
+        color: #ffffff;
+        text-decoration: none;
+        font:
+          800 20px/1 Manrope,
+          system-ui,
+          sans-serif;
+      }
+      .site svg {
+        width: 36px;
+        height: 36px;
+        background: #6b48c8;
+        border-radius: 10px;
+        padding: 5px;
+      }
+      .dash-select {
+        font-size: 1rem;
+        padding: 6px 10px;
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        background: var(--color-panel);
+        color: inherit;
+      }
+
+      .vz {
+        font-family: var(--font-anthropic-sans);
+        color: var(--color-fg);
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+      .vz h1 {
+        font-family: var(--font-anthropic-serif);
+        font-weight: 400;
+        font-size: 2.1rem;
+        line-height: 1.15;
+        margin: 0 0 var(--cds-gap-sm);
+      }
+      .vz h2 {
+        font-size: var(--cds-font-size-heading);
+        font-weight: var(--cds-font-weight-medium);
+        margin: var(--cds-gap-xl) 0 var(--cds-gap-xs);
+      }
+      .vz p,
+      .vz li {
+        font-size: var(--cds-font-size-body);
+        line-height: 1.5;
+        max-width: 760px;
+      }
+      .vz .lede {
+        font-size: 1.12rem;
+        color: var(--color-fg);
+      }
+      .vz .muted {
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+      }
+      .vz .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: var(--cds-gap-md);
+        margin: var(--cds-gap-lg) 0;
+      }
+      .vz .tile {
+        background: var(--color-panel);
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        padding: var(--cds-pad-lg);
+      }
+      .vz .tile .big {
+        font-family: var(--font-anthropic-serif);
+        font-size: 2rem;
+        font-variant-numeric: tabular-nums;
+        display: block;
+        min-height: 2.4rem;
+      }
+      .vz .tile .lab {
+        color: var(--color-fg-muted);
+        font-size: var(--cds-font-size-caption);
+      }
+      .vz .card {
+        background: var(--color-panel);
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        padding: var(--cds-pad-lg);
+        margin: var(--cds-gap-md) 0;
+        position: relative;
+      }
+      .vz .chart {
+        position: relative;
+        min-height: 320px;
+        width: 100%;
+      }
+      .vz .chart.tall {
+        min-height: 620px;
+      }
+      .vz .chart.tree {
+        min-height: 760px;
+      }
+      .vz .tree-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: var(--cds-gap-md);
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .vz .tree-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .vz .tree-side {
+        position: sticky;
+        top: 8px;
+        max-height: 900px;
+        overflow: auto;
+      }
+      .vz .tp-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .vz .tp-close {
+        min-width: 32px;
+        min-height: 32px;
+        border: 1px solid var(--color-border-line);
+        background: var(--color-bg);
+        color: var(--color-fg);
+        border-radius: var(--cds-radius);
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .vz .tp-sub {
+        display: block;
+        margin: var(--cds-gap-md) 0 4px;
+      }
+      .vz .tp-scroll {
+        max-height: 320px;
+        overflow: auto;
+      }
+      .vz .tree-side p {
+        margin: 4px 0;
+      }
+      .vz .strata-wrap {
+        overflow-x: auto;
+      }
+      .vz .strata-pick {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin: var(--cds-gap-sm) 0;
+        font-size: var(--cds-font-size-body);
+      }
+      .vz .fl-scroll {
+        overflow: auto;
+        max-height: 82vh;
+        position: relative;
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        background: var(--color-panel);
+      }
+      .vz .fl-head {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--color-panel);
+        border-bottom: 1px solid var(--color-border-line);
+      }
+      .vz .fl-corner {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: var(--color-panel);
+        flex: none;
+        border-right: 1px solid var(--color-border-line);
+      }
+      .vz .fl-body {
+        display: flex;
+      }
+      .vz .fl-strip {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--color-panel);
+        flex: none;
+        border-right: 1px solid var(--color-border-line);
+      }
+      .vz .fl-tip {
+        position: fixed;
+        z-index: 20;
+        background: var(--cds-surface-popover, var(--color-panel));
+        border: 1px solid var(--cds-border, var(--color-border-line));
+      }
+      .vz .fl-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .vz .fl-modal-box {
+        background: var(--color-panel);
+        color: var(--color-fg);
+        border: 1px solid var(--color-border-line);
+        border-radius: var(--cds-radius);
+        width: min(960px, 100%);
+        max-height: 88vh;
+        display: flex;
+        flex-direction: column;
+        padding: var(--cds-pad-lg, 16px);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+      .vz .fl-modal-scroll {
+        overflow: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .vz .fl-modal .fl-eng {
+        max-width: none;
+        margin: 8px 0;
+      }
+      .vz .fl-modal td.fl-text {
+        min-width: 300px;
+        line-height: 1.45;
+      }
+      @media (max-width: 700px) {
+        .vz .fl-modal thead {
+          display: none;
+        }
+        .vz .fl-modal td {
+          display: block;
+          border: 0;
+          padding: 2px 0;
+        }
+        .vz .fl-modal td:first-child {
+          font-weight: 600;
+          padding-top: 10px;
+        }
+        .vz .fl-modal td.fl-text {
+          min-width: 0;
+          padding-bottom: 10px;
+          border-bottom: 1px solid var(--color-border-line);
+        }
+      }
+      .vz .fl-zoom {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        margin: 0 0 8px;
+      }
+      .vz .fl-zoom .tp-link {
+        width: auto;
+        margin: 0;
+        padding: 4px 10px;
+        min-height: 36px;
+        min-width: 40px;
+        text-align: center;
+      }
+      .vz .fl-zoom-lab {
+        margin-left: 6px;
+      }
+      .vz .fl-band-title {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        background: color-mix(
+          in srgb,
+          var(--cds-chart-categorical-4, #7b55c7) 12%,
+          var(--color-panel)
+        );
+        border-top: 2px solid var(--cds-chart-categorical-4, #7b55c7);
+        font-weight: 600;
+        font-size: 13px;
+        box-sizing: border-box;
+      }
+      .vz .fl-band-title span {
+        position: sticky;
+        left: 8px;
+      }
+      .vz .strata-more summary {
+        font-size: var(--cds-font-size-caption);
+        margin: 4px 0;
+      }
+      .vz .strata-modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 var(--cds-gap-sm);
+      }
+      .vz .strata-modes .tp-link {
+        width: auto;
+        margin: 0;
+        padding: 6px 12px;
+        min-height: 36px;
+      }
+      .vz .strata-pick {
+        max-width: 100%;
+      }
+      .vz .strata-pick select {
+        min-height: 36px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      @media (max-width: 700px) {
+        .vz .chart.tree {
+          min-height: 0;
+        }
+      }
+      .vz .tp-link {
+        display: block;
+        width: 100%;
+        text-align: left;
+        min-height: 32px;
+        margin: 4px 0;
+        padding: 4px 8px;
+        border: 1px solid var(--color-border-line);
+        background: var(--color-bg);
+        color: var(--color-fg);
+        border-radius: var(--cds-radius);
+        cursor: pointer;
+        font-size: var(--cds-font-size-caption);
+      }
+      .vz .tree-side details summary {
+        font-weight: 400;
+        font-size: var(--cds-font-size-caption);
+        padding: 3px 0;
+      }
+      .vz .tip {
+        position: absolute;
+        pointer-events: none;
+        background: var(--cds-surface-popover);
+        border: 1px solid var(--cds-border);
+        box-shadow: var(--cds-shadow-popover);
+        border-radius: var(--cds-radius);
+        padding: 6px 9px;
+        font-size: var(--cds-font-size-caption);
+        line-height: 1.4;
+        max-width: 340px;
+        z-index: 5;
+        display: none;
+      }
+      .vz .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: var(--cds-gap-sm) 0;
+        font-size: var(--cds-font-size-caption);
+        color: var(--color-fg-muted);
+      }
+      .vz .legend i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        margin-right: 5px;
+        vertical-align: -1px;
+      }
+      .vz table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: var(--cds-font-size-caption);
+      }
+      .vz th,
+      .vz td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--color-border-line);
+        vertical-align: top;
+      }
+      .vz td.n,
+      .vz th.n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .vz .tablewrap {
+        overflow-x: auto;
+        max-height: 560px;
+        overflow-y: auto;
+      }
+      .vz .chip {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 9px;
+        font-size: 11px;
+        border: 1px solid var(--color-border-line);
+      }
+      .vz .chip.confirmed {
+        background: color-mix(in srgb, var(--color-ok) 18%, transparent);
+      }
+      .vz .chip.refuted {
+        background: color-mix(in srgb, var(--color-bad) 15%, transparent);
+      }
+      .vz .chip.mixed {
+        background: color-mix(in srgb, var(--color-warn) 18%, transparent);
+      }
+      .vz .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: var(--cds-gap-md);
+      }
+      .vz .ex {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        font-size: var(--cds-font-size-caption);
+      }
+      .vz .ex div {
+        background: var(--color-bg);
+        border-radius: var(--cds-radius);
+        padding: 8px;
+      }
+      .vz .ex b {
+        display: block;
+        color: var(--color-fg-muted);
+        font-weight: var(--cds-font-weight-medium);
+        margin-bottom: 3px;
+      }
+      .vz ol.steps li {
+        margin-bottom: 6px;
+      }
+      .vz svg text {
+        fill: var(--cds-text-secondary);
+        font-size: 11px;
+      }
+      .vz .axis text {
+        fill: var(--cds-text-secondary);
+        font-size: 11px;
+      }
+      .vz .axis path,
+      .vz .axis line {
+        stroke: var(--cds-chart-axis);
+      }
+      .vz canvas {
+        display: block;
+        width: 100%;
+        image-rendering: pixelated;
+      }
+      .vz details {
+        margin: var(--cds-gap-md) 0;
+      }
+      .vz summary {
+        cursor: pointer;
+        font-weight: var(--cds-font-weight-medium);
+      }
+      .vz .model svg text {
+        fill: var(--color-fg);
+        font-size: 12px;
+      }
+      .vz .model svg .sub {
+        fill: var(--color-fg-muted);
+        font-size: 10.5px;
+      }
+      @media print {
+        .vz .tablewrap {
+          max-height: none;
+          overflow: visible;
+        }
+        .vz .card {
+          break-inside: avoid;
+        }
+      }
+    </style>
+    <script src="/versifications/d3.min.js" defer></script>
+    <script src="/versifications/dash.js" defer></script>
+    <script src="/versifications/chapters.js" defer></script>
+    <script src="/versifications/tree.js" defer></script>
+    <script src="/versifications/circle.js" defer></script>
+    <script src="/versifications/verses.js" defer></script>
+  </head>
+  <body>
+    <header class="site">
+      <a href="/"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+        >
+          <defs>
+            <mask
+              id="gap"
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width="1536"
+              height="1024"
+            >
+              <rect width="1536" height="1024" fill="white" />
+              <path
+                d="M738 518 L878 652 L1124 415"
+                fill="none"
+                stroke="black"
+                stroke-width="150"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </mask>
+          </defs>
+          <g
+            transform="translate(50 50) scale(0.0809) translate(-780.5 -516.5)"
+          >
+            <g fill="#fff" mask="url(#gap)">
+              <rect x="385" y="465" width="111" height="192" rx="55.5" />
+              <rect x="531" y="374" width="111" height="342" rx="55.5" />
+              <rect x="677" y="273" width="113" height="487" rx="56.5" />
+            </g>
+            <path
+              d="M738 518 L878 652 L1124 415"
+              fill="none"
+              stroke="#fff"
+              stroke-width="106"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g></svg
+        >LangQuest</a
+      >
+    </header>
+    <main>
+      <div class="vz">
+        <section id="top">
+          <h1>How all Bibles number their verses</h1>
+          <p class="lede" data-read lang="en">
+            We read every verse of
+            <b
+              data-draw="t-bibles"
+              data-source="totals"
+              data-field="bibles"
+              data-row="0"
+              class="dash-skeleton"
+              >—</b
+            >
+            Bibles in
+            <b
+              data-draw="t-langs"
+              data-source="totals"
+              data-field="languages"
+              data-row="0"
+              class="dash-skeleton"
+              >—</b
+            >
+            languages. Only
+            <b
+              data-draw="t-exact"
+              data-source="totals"
+              data-field="exact"
+              data-row="0"
+              class="dash-skeleton"
+              >—</b
+            >
+            of them fit one standard numbering in every chapter. The others mix
+            standards, join verses, skip verses or move verses to other
+            chapters. A language model (Claude Sonnet) read samples of the text
+            and confirmed
+            <b
+              data-draw="t-conf"
+              data-source="placesConfirmed"
+              class="dash-skeleton"
+              >—</b
+            >
+            places where the same verse number holds different content.
+          </p>
+          <div class="tiles" id="tiles">
+            <div class="tile">
+              <span
+                class="big dash-skeleton"
+                data-draw="k-bibles"
+                data-source="totals"
+                data-field="bibles"
+                data-row="0"
+                >—</span
+              ><span class="lab">Bibles read, every verse</span>
+            </div>
+            <div class="tile">
+              <span
+                class="big dash-skeleton"
+                data-draw="k-verses"
+                data-source="totals"
+                data-field="verses"
+                data-row="0"
+                >—</span
+              ><span class="lab">verse numbers read</span>
+            </div>
+            <div class="tile">
+              <span
+                class="big dash-skeleton"
+                data-draw="k-exactpct"
+                data-source="totals"
+                data-field="exactPct"
+                data-row="0"
+                >—</span
+              ><span class="lab">fit one standard in every chapter</span>
+            </div>
+            <div class="tile">
+              <span
+                class="big dash-skeleton"
+                data-draw="k-nums"
+                data-source="numberings"
+                >—</span
+              ><span class="lab"
+                >different numberings in the chapters where Bibles differ</span
+              >
+            </div>
+            <div class="tile">
+              <span
+                class="big dash-skeleton"
+                data-draw="k-control"
+                data-source="sonnetByKind"
+                data-field="pctSame"
+                data-where="kind=control"
+                >—</span
+              ><span class="lab"
+                >of control verses: Sonnet agrees that the same number holds the
+                same content</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section id="strata-sec">
+          <h2>One text, many ways to divide it into verses</h2>
+          <p data-read lang="en">
+            Each colored line is one piece of the text that no Bible divides
+            into two verses. A thick line is a long piece. In "Verse numbers
+            fixed", each row is one verse number, and each column is one way to
+            number the text. The lines move, join and split to reach the verse
+            that holds them in each column. The columns stand in the order that
+            makes the lines bend least, so each column differs little from its
+            left neighbor. The top of each column says what changes from that
+            neighbor. Scroll sideways to see every way of numbering: the verse
+            numbers and the column tops stay in view. Hold the pointer over a
+            line to read its text in English, and the Bibles and languages of
+            that column. Tap a line to read the text of every Bible in that
+            column. A red ring shows where a column leaves the piece out. In
+            "Text fixed", the text stays still and the verse boxes move. Click a
+            column to list its Bibles.
+          </p>
+          <label class="strata-pick"
+            >Place
+            <select
+              class="dash-select"
+              data-draw="strata-pick"
+              aria-label="Place"
+              data-source="strataRegions"
+            ></select
+          ></label>
+          <div
+            class="strata-modes"
+            data-draw="strata-mode"
+            data-source="strataRegions"
+            role="group"
+            aria-label="View"
+          ></div>
+          <div
+            class="strata-more"
+            data-draw="strata-more"
+            data-source="strataRegions"
+          ></div>
+          <div class="legend">
+            <span
+              ><i data-draw="sk-line"></i>one piece of the text (thick =
+              long)</span
+            >
+            <span
+              ><i data-draw="sk-curve"></i>a verse number that moves (in "Text
+              fixed")</span
+            >
+            <span><i data-draw="sk-same"></i>same number as most Bibles</span>
+            <span><i data-draw="sk-moved"></i>another number</span>
+            <span
+              ><i data-draw="sk-joined"></i>one number for two or more
+              parts</span
+            >
+            <span
+              ><i data-draw="sk-title"></i>kept, but with no verse number</span
+            >
+            <span><i data-draw="sk-empty"></i>number kept, text left out</span>
+            <span><i data-draw="sk-gap"></i>text left out</span>
+            <span
+              ><i data-draw="sk-added"></i>text that most Bibles do not have
+              here</span
+            >
+          </div>
+          <div class="card">
+            <div class="strata-wrap">
+              <div
+                class="chart"
+                id="strata"
+                data-draw="strata"
+                data-source="strataUnits strataRows"
+                role="img"
+                aria-label="The text of one place as colored lines, and how each group of Bibles divides it into verses"
+              ></div>
+            </div>
+            <p class="muted" data-strata-hint>
+              Click a column to list its Bibles.
+            </p>
+            <div
+              id="strata-panel"
+              data-draw="strata-panel"
+              data-source="strataBibles bibles strataRows"
+              aria-live="polite"
+            ></div>
+          </div>
+          <p class="muted">
+            No Bible is the standard here. The pieces come from all the Bibles
+            together. A language model (Gemini Embedding 2) turns each verse
+            into numbers that show its meaning. Then each Bible's verses are
+            lined up with the pieces by meaning, length and order, inside the
+            book. Verse numbers help only in chapters where most Bibles have the
+            same verses. Text moves into the next or the last chapter only where
+            that Bible's own chapter ends early or runs long. A piece counts
+            only when at least 5 % of the Bibles agree on it. Each piece takes
+            the verse number that most Bibles give it. The English text is only
+            for people who read English. On Bibles whose numbering is known,
+            99.6 % of the verses get the right pieces. A column of one or two
+            Bibles can still be a mistake. Every verse number has its own row,
+            also a number that only one Bible uses. The view opens at the first
+            verse of the place. Scroll up or down to see verse numbers far from
+            the place. Pinch to zoom: hold Shift to change only the columns, or
+            Alt to change only the rows. On a touch screen, spread two fingers
+            sideways for the columns, or up and down for the rows. "See all"
+            puts all of it in the window.
+          </p>
+        </section>
+
+        <section id="sources-sec">
+          <h2>Where the Bibles came from</h2>
+          <div class="tablewrap">
+            <table
+              data-source="sources"
+              data-row-key="source"
+              id="sources-table"
+            >
+              <thead>
+                <tr>
+                  <th data-field="source">Source</th>
+                  <th data-field="bibles" class="n">Bibles</th>
+                  <th data-field="state">What we read</th>
+                  <th data-field="note">Note</th>
+                </tr>
+              </thead>
+              <tbody data-draw="sources-body"></tbody>
+            </table>
+          </div>
+          <p class="muted">
+            From Bible Brain we read only the chapters where Bibles differ, so a
+            Bible Brain Bible shows only those chapters on this page. The
+            numbers on this page count every Bible. The page shows the words of
+            a Bible only when its license permits it, with its copyright line.
+          </p>
+        </section>
+
+        <section id="painting-sec">
+          <h2>
+            Each Bible, chapter by chapter: which numbering does it follow?
+          </h2>
+          <p data-read lang="en">
+            One row is one Bible. One column is one chapter, from Genesis to
+            Revelation, then the extra books. The color shows which standard has
+            the same last verse number as the Bible in that chapter. Genetics
+            uses the same picture to show which ancestor each part of a
+            chromosome comes from. Point at the picture to see the Bible and the
+            chapter.
+          </p>
+          <div class="legend" id="paint-legend">
+            <span
+              ><i data-draw="sw-e"></i>English (and KJV, NRSV, Segond...)</span
+            >
+            <span><i data-draw="sw-h"></i>Hebrew (original)</span>
+            <span><i data-draw="sw-g"></i>Greek (Septuagint)</span>
+            <span><i data-draw="sw-l"></i>Latin (Vulgate)</span>
+            <span><i data-draw="sw-r"></i>Russian</span>
+            <span><i data-draw="sw-m"></i>Hebrew and others, not English</span>
+            <span><i data-draw="sw-x"></i>fits no standard</span>
+            <span><i data-draw="sw-q"></i>all standards agree</span>
+          </div>
+          <div class="card">
+            <div
+              class="chart tall"
+              id="painting"
+              data-draw="painting"
+              data-source="painting chapters"
+              role="img"
+              aria-label="A grid of 2,377 Bibles by 1,697 chapters, colored by the standard numbering that each chapter fits"
+            ></div>
+          </div>
+          <p class="muted">
+            The rows are in the order of the family tree below, so Bibles that
+            number alike sit together. A chapter that a Bible does not have
+            stays empty. A Bible Brain row shows only the chapters where Bibles
+            differ.
+          </p>
+        </section>
+
+        <section id="manhattan-sec">
+          <h2>Where the Bibles disagree with the English numbering</h2>
+          <p data-read lang="en">
+            One dot is one chapter. Its height is the part of the Bibles with
+            that chapter whose last verse number is not the English one.
+            Genetics uses this picture (a "Manhattan plot") to find the places
+            in a genome where people differ.
+          </p>
+          <div class="card">
+            <div
+              class="chart"
+              id="manhattan"
+              data-draw="manhattan"
+              data-source="manhattan"
+              role="img"
+              aria-label="Scatter of every chapter by the percentage of Bibles that differ from the English last verse number"
+            ></div>
+          </div>
+        </section>
+
+        <section id="tree-sec">
+          <h2>The family tree of numberings</h2>
+          <p data-read lang="en">
+            Each dot is one numbering: a group of Bibles with the same last
+            verse number in every chapter where Bibles differ. A big dot holds
+            many Bibles. Dots that sit near each other differ in few chapters.
+            The labels are the 24 standard numberings from Paratext and SWORD.
+            Biology builds trees of species from DNA in the same way (UPGMA).
+            Click a dot to list its Bibles and their languages. Click a branch
+            to see the chapters where it differs from the top of the tree and
+            from the branch it comes from. The three rings around the dots show
+            the share of each dot's Bibles that remove, add or move verses.
+          </p>
+          <div class="legend">
+            <span><i data-draw="kr-removed"></i>removes verses</span>
+            <span><i data-draw="kr-added"></i>adds verses</span>
+            <span
+              ><i data-draw="kr-moved"></i>moves text to another number</span
+            >
+            <span>a strong color = most of the dot's Bibles</span>
+          </div>
+          <div class="card tree-grid">
+            <div
+              class="chart tree"
+              id="tree"
+              data-draw="tree"
+              data-source="tree"
+              role="img"
+              aria-label="Radial family tree of the numberings found in the Bibles, with the standards marked"
+            ></div>
+            <aside class="tree-side">
+              <p class="muted" data-tree-hint>
+                Click a dot or a branch. Its Bibles and its differences show
+                here.
+              </p>
+              <div
+                id="tree-panel"
+                data-draw="tree-panel"
+                data-source="tree treeBibles treeDiffs kinds"
+                aria-live="polite"
+              ></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="circos-sec">
+          <h2>Where verses are removed, added or moved</h2>
+          <p data-read lang="en">
+            The chapters sit around the circle, from Genesis to Revelation. A
+            ribbon joins two chapters when Bibles put the text of one chapter's
+            verses under the other chapter's numbers. A dot inside the circle
+            shows text that moves to other numbers inside one chapter. A thick
+            ribbon or a big dot means many Bibles. Red bars show verse numbers
+            that Bibles leave out. Green bars show verse numbers that no
+            standard has. Genetics draws genomes in the same way (a "Circos
+            plot") to show which parts moved. Click a ribbon, a dot or a chapter
+            to see the Bibles and the text.
+          </p>
+          <div class="legend">
+            <span
+              ><i data-draw="kr2-removed"></i>verse numbers removed (inner
+              bars)</span
+            >
+            <span
+              ><i data-draw="kr2-added"></i>verse numbers added (outer
+              bars)</span
+            >
+            <span
+              ><i data-draw="kr2-moved"></i>text under another number (ribbons
+              and dots)</span
+            >
+          </div>
+          <div class="card tree-grid">
+            <div
+              class="chart tree"
+              id="circos"
+              data-draw="circos"
+              data-source="circChapters circLinks"
+              role="img"
+              aria-label="Ribbon circle of the chapters where Bibles remove, add or move verses"
+            ></div>
+            <aside class="tree-side">
+              <p class="muted" data-circ-hint>
+                Click a ribbon, a dot or a chapter. Its Bibles and its text show
+                here.
+              </p>
+              <div
+                id="circ-panel"
+                data-draw="circ-panel"
+                data-source="circLinks circLinkBibles circTexts circChapters circVerses circVerseBibles bibles"
+                aria-live="polite"
+              ></div>
+            </aside>
+          </div>
+          <p class="muted">
+            The circle shows only chapters where Sonnet confirmed that text
+            moves, where 5 or more Bibles remove a verse, or where 3 or more
+            Bibles add a verse. "Moved" counts only the places that Sonnet
+            confirmed.
+          </p>
+        </section>
+
+        <section id="catalog-sec">
+          <h2>Same verse number, different content</h2>
+          <p data-read lang="en">
+            A machine matched each verse to the World English Bible by length.
+            This is the method that machine translation uses to match sentences
+            in two languages (Gale and Church). Then Sonnet read samples of each
+            place and said which English verse the text translates. "Confirmed"
+            means that Sonnet found the content under another number. "Refuted"
+            means that the content is the same and only the match was wrong.
+          </p>
+          <div class="tablewrap">
+            <table
+              data-source="catalog"
+              data-row-key="place"
+              id="catalog-table"
+            >
+              <thead>
+                <tr>
+                  <th data-field="place">
+                    Place (this Bible = World English Bible)
+                  </th>
+                  <th data-field="book">Book</th>
+                  <th data-field="bibles" class="n">Bibles</th>
+                  <th data-field="verses" class="n">Verses</th>
+                  <th data-field="sonnetChecked" class="n">Sonnet read</th>
+                  <th data-field="status">Sonnet says</th>
+                </tr>
+              </thead>
+              <tbody data-draw="catalog-body"></tbody>
+            </table>
+          </div>
+          <p class="muted">
+            The table shows the 60 places that the most Bibles have. In total
+            there are 699 places.
+          </p>
+        </section>
+
+        <section id="sonnet-sec">
+          <h2>What Sonnet found when it read the verses</h2>
+          <p data-read lang="en">
+            Sonnet read each verse with the English verses around it. It did not
+            see the machine's answer. Each bar is one kind of difference that
+            the length match found.
+          </p>
+          <div class="card">
+            <div
+              class="chart"
+              id="sonnet-bars"
+              data-draw="sonnet-bars"
+              data-source="sonnetByKind"
+              role="img"
+              aria-label="Stacked bars of Sonnet's verdicts for each kind of difference"
+            ></div>
+            <div class="legend">
+              <span><i data-draw="sv-same"></i>same number, same content</span>
+              <span
+                ><i data-draw="sv-moved"></i>content is under another
+                number</span
+              >
+              <span
+                ><i data-draw="sv-overlap"></i>covers its own verse and part of
+                another</span
+              >
+              <span
+                ><i data-draw="sv-extra"></i>content is not in the English
+                verses near it</span
+              >
+              <span><i data-draw="sv-unknown"></i>Sonnet could not tell</span>
+            </div>
+          </div>
+          <h2>Examples that Sonnet confirmed</h2>
+          <div
+            class="grid2"
+            id="sonnet-examples"
+            data-draw="sonnet-examples"
+            data-source="sonnet"
+          ></div>
+        </section>
+
+        <section id="features-sec">
+          <h2>Joins, skips and Psalm titles</h2>
+          <div class="grid2">
+            <div class="card">
+              <b>Verse numbers that Bibles leave out</b>
+              <p class="muted">
+                Bibles with the chapter, that skip this number. Most are verses
+                that older Greek copies do not have.
+              </p>
+              <div
+                class="chart"
+                id="skips-chart"
+                data-draw="skips-chart"
+                data-source="skips"
+              ></div>
+            </div>
+            <div class="card">
+              <b>Verses that Bibles join into one</b>
+              <p class="muted">
+                Bibles that print the two verses as one ("12-13"). A join keeps
+                the content but has one number for two verses.
+              </p>
+              <div
+                class="chart"
+                id="joins-chart"
+                data-draw="joins-chart"
+                data-source="joins"
+              ></div>
+            </div>
+            <div class="card">
+              <b>Psalm titles (Psalm 51)</b>
+              <p class="muted">
+                In the Hebrew numbering the title is verse 1 (and 2). In the
+                English numbering it has no number.
+              </p>
+              <div
+                class="chart"
+                id="psalm-chart"
+                data-draw="psalm-chart"
+                data-source="psalmTitles"
+              ></div>
+            </div>
+            <div class="card">
+              <b>Books beyond the 66</b>
+              <p class="muted">
+                Bibles that have each book that is not in the 66 books.
+              </p>
+              <div
+                class="chart"
+                id="books-chart"
+                data-draw="books-chart"
+                data-source="books"
+              ></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="model-sec" class="model">
+          <h2>What the data model needs, so that no verse is lost</h2>
+          <p data-read lang="en">
+            A Bible does not have one numbering. It has a numbering in each
+            chapter, and some chapters fit no standard. So "this Bible is 2 %
+            away from English" hides the verses that move. The model needs a way
+            to say where each verse of each Bible goes.
+          </p>
+          <div class="card">
+            <svg
+              viewBox="0 0 980 300"
+              width="100%"
+              role="img"
+              aria-label="Diagram: each Bible's verse labels map to content anchors; standards are only named sets of mappings"
+            >
+              <rect
+                x="10"
+                y="40"
+                width="250"
+                height="210"
+                rx="10"
+                fill="none"
+                stroke="var(--color-border-line)"
+              />
+              <text x="30" y="68" font-weight="600">
+                1. Labels of one Bible
+              </text>
+              <text x="30" y="96">JOL 3:1 JOL 3:2 ...</text>
+              <text x="30" y="120">PSA 51:1 (title) 51:2 (title)</text>
+              <text x="30" y="144">ROM 9:11-12 (a join)</text>
+              <text x="30" y="168">MAT 17:21 (left out)</text>
+              <text x="30" y="192">EST 10:4 (Greek extra)</text>
+              <text class="sub" x="30" y="226">
+                as the Bible prints them, never changed
+              </text>
+              <rect
+                x="365"
+                y="40"
+                width="250"
+                height="210"
+                rx="10"
+                fill="none"
+                stroke="var(--color-border-line)"
+              />
+              <text x="385" y="68" font-weight="600">
+                2. Mapping (per Bible)
+              </text>
+              <text x="385" y="96">JOL 3:1 → anchor JOL 2:28</text>
+              <text x="385" y="120">PSA 51:1-2 → anchor 51:title</text>
+              <text x="385" y="144">ROM 9:11-12 → 9:11 + 9:12</text>
+              <text x="385" y="168">MAT 17:21 → (none, say so)</text>
+              <text x="385" y="192">EST 10:4 → new anchor ESG 10:4</text>
+              <text class="sub" x="385" y="226">
+                start from the nearest standard, then the overrides
+              </text>
+              <rect
+                x="720"
+                y="40"
+                width="250"
+                height="210"
+                rx="10"
+                fill="none"
+                stroke="var(--color-border-line)"
+              />
+              <text x="740" y="68" font-weight="600">3. Content anchors</text>
+              <text x="740" y="96">one id for each unit of content</text>
+              <text x="740" y="120">titles are units (verse 0)</text>
+              <text x="740" y="144">parts a / b when a verse is split</text>
+              <text x="740" y="168">anchors can be added (extra books,</text>
+              <text x="740" y="192">Greek additions, Bible-only content)</text>
+              <text class="sub" x="740" y="226">
+                recordings, passages and checks point here
+              </text>
+              <path
+                d="M262 145 H360"
+                stroke="var(--cds-chart-reference)"
+                stroke-width="2"
+                marker-end="url(#ar)"
+              />
+              <path
+                d="M617 145 H715"
+                stroke="var(--cds-chart-reference)"
+                stroke-width="2"
+                marker-end="url(#ar)"
+              />
+              <defs>
+                <marker
+                  id="ar"
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto"
+                >
+                  <path
+                    d="M0,0 L10,5 L0,10 z"
+                    fill="var(--cds-chart-reference)"
+                  />
+                </marker>
+              </defs>
+              <text class="sub" x="10" y="285">
+                Paratext and SWORD do the same: a standard (.vrs) plus a list of
+                mappings to the original numbering. Our six standards become six
+                named mapping lists, not six boxes to fit into.
+              </text>
+            </svg>
+          </div>
+          <ol class="steps" data-read lang="en">
+            <li>
+              Keep each Bible's own verse labels as the Bible prints them. Do
+              not renumber them to fit a standard.
+            </li>
+            <li>
+              Give each unit of content one anchor id. Use the original (Hebrew
+              and Greek) numbering for the anchor ids, as Paratext does. Make
+              the Psalm titles units of their own (verse 0).
+            </li>
+            <li>
+              Store one mapping for each Bible: label to anchors. Start from the
+              nearest standard and add the chapters that differ as overrides.
+            </li>
+            <li>
+              Let one label point to more than one anchor. This keeps joins
+              ("12-13") whole.
+            </li>
+            <li>
+              Let one anchor have parts (a, b). This keeps a verse that a Bible
+              splits across two numbers.
+            </li>
+            <li>
+              Let a label point to no anchor, and mark it. This shows a verse
+              that the Bible leaves out (MAT 17:21), so it is not "missing" by
+              mistake.
+            </li>
+            <li>
+              Let an import add new anchors for content that no standard has
+              (Greek additions to Esther and Daniel, extra Psalms, text that
+              only one Bible has). Never drop such a verse.
+            </li>
+            <li>
+              Make the mapping from the text at import: the length match finds
+              it, and the standards' mapping lists check it. Send the chapters
+              where the two do not agree to a person or to Sonnet.
+            </li>
+            <li>
+              Point recordings, passages, key words and checks at anchors, not
+              at one Bible's labels. Then two teams that use Bibles with
+              different numbering still see the same verse.
+            </li>
+          </ol>
+        </section>
+
+        <section id="method-sec">
+          <details>
+            <summary>How we did it, and what is not yet in it</summary>
+            <ol class="steps" data-read lang="en">
+              <li>
+                We downloaded 1,574 eBible.org Bibles (USFM) and 43 Bible
+                Aquifer Bibles (USX). A script read every chapter and verse
+                marker, with joins (\v 3-4), parts (\v 5a), alternate numbers
+                (\va, \vp) and Psalm titles (\d). A second, separate count found
+                the same verse markers in every Bible.
+              </li>
+              <li>
+                Correction, 2026-12-30: before this date, the script stopped too
+                early in 25 Bibles with alternate chapter or verse numbers (\ca,
+                \cp), and 28,557 verses were not counted. We corrected the
+                script, downloaded the eBible.org and Bible Aquifer Bibles
+                again, and made every picture again.
+              </li>
+              <li>
+                We compared each chapter's last verse with 24 standards: 6 from
+                Paratext (Original, English, Septuagint, Vulgate, Russian
+                Protestant, Russian Orthodox) and 18 from SWORD.
+              </li>
+              <li>
+                We matched each verse to the World English Bible by length (Gale
+                and Church). On Bibles with a known answer the match was right
+                for 98 % of verses (English numbering) and 99.7 % (Hebrew
+                numbering).
+              </li>
+              <li>
+                Sonnet read 1,420 verses: 1,300 from the most common differences
+                and 120 controls.
+              </li>
+              <li>
+                Bible Brain: GitHub read 762 Bibles that eBible does not have,
+                in 205 chapters where Bibles differ. 760 of them had text there.
+                They are in the painting, the Manhattan plot, the family tree
+                and the ribbon circle. They are not in the Sonnet checks, the
+                moved-text ribbons or the text bars, because those need every
+                verse.
+              </li>
+              <li>
+                The Digital Bible Library is not in it, because it needs an
+                organization key.
+              </li>
+              <li>
+                Methods from other fields: chromosome painting and Manhattan
+                plots (genetics), UPGMA trees (biology), Gale-Church alignment
+                (machine translation).
+              </li>
+            </ol>
+          </details>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
