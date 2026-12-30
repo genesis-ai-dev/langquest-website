@@ -1,2 +1,4 @@
 pnpm-lock.yaml
 public/.well-known/assetlinks.json
+public/versifications/data
+public/versifications/d3.min.js

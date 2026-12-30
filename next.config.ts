@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
         source: '/:locale?/roadmap',
         destination: 'https://app.langquest.org/roadmap',
         permanent: false
+      },
+      // This page has one address, with no language in it
+      {
+        source: '/:locale/versifications',
+        destination: '/versifications',
+        permanent: false
       }
     ];
   },
@@ -29,6 +35,8 @@ const nextConfig: NextConfig = {
     return [
       // The share page from the 2026 film's QR code: a static page in public/share.html
       { source: '/share', destination: '/share.html' },
+      // How all Bibles number their verses: a static page in public/versifications
+      { source: '/versifications', destination: '/versifications/index.html' },
       {
         source: '/supabase/:project/:path*',
         destination: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/:path*`

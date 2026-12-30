@@ -36,8 +36,8 @@ export default async function middleware(request: NextRequest) {
     request.nextUrl.searchParams.toString()
   );
 
-  // The share page (public/share.html, rewritten from /share in next.config.ts) has no locale prefix
-  if (request.nextUrl.pathname === '/share') {
+  // The static pages (public/share.html and public/versifications, rewritten in next.config.ts) have no locale prefix
+  if (['/share', '/versifications'].includes(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
