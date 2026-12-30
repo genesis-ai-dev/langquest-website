@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
         source: '/:locale?/next/privacy',
         destination: 'https://next.langquest.org/privacy',
         permanent: true
+      },
+      // The public roadmap is a page of the LangQuest Next app. Not permanent:
+      // browsers keep a permanent redirect, and the page may move here one day.
+      {
+        source: '/:locale?/roadmap',
+        destination: 'https://app.langquest.org/roadmap',
+        permanent: false
       }
     ];
   },
