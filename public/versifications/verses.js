@@ -28,6 +28,27 @@
       el.appendChild(b);
     }
   });
+  // the order of the columns: the default, or an order that the reader picks
+  const SORTS = ['near', 'bibles', 'languages', 'like'];
+  const sortBy = () => {
+    const v = dash.params().strataSort;
+    return SORTS.includes(v) ? v : 'near';
+  };
+  dash.draw('strata-sort', (sel) => {
+    const name = {
+      near:
+        mode() === 'flow'
+          ? 'Lines bend least (each column is near its left neighbor)'
+          : 'Family tree (near columns differ little)',
+      bibles: 'Most Bibles first',
+      languages: 'Most languages first',
+      like: 'Most like the largest group first'
+    };
+    sel.replaceChildren(...SORTS.map((v) => new Option(name[v], v)));
+    sel.value = sortBy();
+    sel.onchange = () =>
+      dash.setParams({ strataSort: sel.value === 'near' ? null : sel.value });
+  });
   const KIND = {
     same: {
       fill: 'var(--color-panel)',
@@ -177,11 +198,11 @@
     return nodes[0];
   }
 
+  // the verse number that most Bibles give a piece: "PSA 51 title" -> 51:0
+  const homeOf = (u) => u.ref.replace(/^\S+ /, '').replace(' title', ':0');
   // what a Bible does with the text of a cell, by the verse numbers that most Bibles give the pieces
   const kindFor = (units) => {
-    const refLab = units.map((u) =>
-      u.ref.replace(/^\S+ /, '').replace(' title', ':0')
-    );
+    const refLab = units.map(homeOf);
     return (c) => {
       const [s, e, T, flag] = c;
       if (!T.length) return 'gap';
@@ -395,10 +416,155 @@
     fill();
   }
 
+  // The order that bends the lines least: start with the largest column, then always the nearest one,
+  // then turn parts of the order around while that makes the total smaller.
+  // C: the cost of each pair of columns. cols: the columns, each with its number of Bibles.
+  function leastBend(C, cols, passes = 40) {
+    const start = d3.maxIndex(cols, (c) => +c.bibles);
+    let order = [start];
+    const left = new Set(cols.map((_, i) => i));
+    left.delete(start);
+    while (left.size) {
+      const last = order[order.length - 1];
+      let best = null;
+      for (const j of left)
+        if (
+          best == null ||
+          C[last][j] < C[last][best] ||
+          (C[last][j] === C[last][best] && +cols[j].bibles > +cols[best].bibles)
+        )
+          best = j;
+      order.push(best);
+      left.delete(best);
+    }
+    for (let pass = 0, better = true; better && pass < passes; pass++) {
+      better = false;
+      for (let i = 1; i < order.length - 1; i++)
+        for (let j = i + 1; j < order.length; j++) {
+          const a = order[i - 1],
+            b = order[i],
+            c = order[j],
+            d = order[j + 1];
+          const delta = C[a][c] - C[a][b] + (d == null ? 0 : C[b][d] - C[c][d]);
+          if (delta < -1e-9) {
+            order = [
+              ...order.slice(0, i),
+              ...order.slice(i, j + 1).reverse(),
+              ...order.slice(j + 1)
+            ];
+            better = true;
+          }
+        }
+    }
+    return order;
+  }
+  // The orders that the reader can pick. Equal columns stand by their Bibles, then their languages.
+  function pickedOrder(sort, C, cols) {
+    const start = d3.maxIndex(cols, (c) => +c.bibles);
+    const by = {
+      bibles: () => 0,
+      languages: (i) => -cols[i].languages,
+      like: (i) => (i === start ? -1 : C[start][i])
+    }[sort];
+    return cols
+      .map((_, i) => i)
+      .sort(
+        (a, b) =>
+          by(a) - by(b) ||
+          cols[b].bibles - cols[a].bibles ||
+          cols[b].languages - cols[a].languages ||
+          a - b
+      );
+  }
+  // What changes in each column from the nearest column on the left that has the place.
+  function changesOf(order, atoms, where, absent) {
+    const lab = (b) => (b ? show(b.label) : 'left out');
+    const refs = (b) => b.atoms.map((x) => x.short).join(' + ');
+    return order.map((wi, k) => {
+      if (absent(wi)) return [];
+      let pk = k - 1;
+      while (pk >= 0 && absent(order[pk])) pk--;
+      if (pk < 0) return [];
+      const pw = order[pk],
+        out = [],
+        seen = new Set();
+      for (const a of atoms) {
+        const A = where[pw].get(a.id),
+          B = where[wi].get(a.id);
+        if (!A && !B) continue;
+        let s;
+        if (!B) s = `${a.short} left out`;
+        else if (!A) s = `${a.short} added as ${lab(B)}`;
+        else if (A.label === B.label && A.atoms.length === B.atoms.length)
+          continue;
+        else if (B.atoms.length > 1 && B.atoms.length >= A.atoms.length)
+          s = `${lab(B)} = ${refs(B)}`;
+        else if (A.atoms.length > 1)
+          s = `${lab(A)} splits: ${A.atoms
+            .map((x) => lab(where[wi].get(x.id)))
+            .filter((v, i, z) => z.indexOf(v) === i)
+            .join(' + ')}`;
+        else s = `${lab(A)} → ${lab(B)}`;
+        if (!seen.has(s)) {
+          seen.add(s);
+          out.push(s);
+        }
+      }
+      if (!out.length && pk < k - 1)
+        out.push('same as the last column with this place');
+      return out;
+    });
+  }
+  // The row of each piece in each column. A verse such as 9:45-46 holds the numbers 9:45 and 9:46, so a
+  // line that comes from 9:45 stays on the row of 9:45: the Bible groups the verses, it does not renumber
+  // them. A line changes its row only where the column does not have that number for the piece.
+  function rowsOf(order, atoms, where, rowIx) {
+    const rows = order.map(() => new Map());
+    for (const a of atoms) {
+      const box = order.map((wi) => where[wi].get(a.id));
+      let prev = null;
+      for (let k = 0; k < order.length; ) {
+        if (!box[k]) {
+          k++;
+          continue;
+        }
+        // the numbers that hold the piece in this column and in as many of the next columns as possible
+        let can = box[k].nums,
+          end = k + 1;
+        for (; end < order.length; end++) {
+          if (!box[end]) continue;
+          const both = can.filter((n) => box[end].nums.includes(n));
+          if (!both.length) break;
+          can = both;
+        }
+        // of these, the number that most Bibles give the piece, or else the nearest one
+        const near = rowIx.get(a.home) ?? rowIx.get(prev) ?? rowIx.get(can[0]);
+        const row = can.includes(a.home)
+          ? a.home
+          : can[d3.minIndex(can, (n) => Math.abs(rowIx.get(n) - near))];
+        for (; k < end; k++) if (box[k]) rows[k].set(a.id, row);
+        prev = row;
+      }
+    }
+    // inside one verse the pieces keep the order of the text
+    order.forEach((wi, k) => {
+      for (const b of new Set(where[wi].values())) {
+        let low = null;
+        for (const a of b.atoms) {
+          const row = rows[k].get(a.id);
+          if (low != null && rowIx.get(row) < rowIx.get(low))
+            rows[k].set(a.id, low);
+          else low = row;
+        }
+      }
+    });
+    return rows;
+  }
+
   // Verse numbers fixed, text moves: each row is one verse number. Each column is one way of numbering
   // (a group of Bibles) and draws its verses as boxes on those rows. Each piece of text that no Bible
-  // divides is one line; its thickness is its length. The line runs from column to column into the
-  // box of the verse that holds it there. The columns stand in the order that bends the lines least.
+  // divides is one line; its thickness is its length. The line runs from column to column on the row of
+  // its verse number, and bends only where the number changes. The reader picks the order of the columns.
   // flowModel does the work that does not depend on the zoom, once for each place.
   const flowCache = new Map();
   function flowModel(o) {
@@ -442,6 +608,7 @@
         atoms.push({
           id: `a${s}.${j}`,
           unit: null,
+          home: null,
           slot: s,
           j,
           len: 40,
@@ -474,6 +641,7 @@
         atoms.push({
           id: `${i}.${j}`,
           unit: i,
+          home: homeOf(u),
           j,
           len: (+u.len || 0) / p,
           color: c,
@@ -527,12 +695,15 @@
       ...new Set(boxes.flatMap((bs) => bs.flatMap((b) => b.nums)))
     ].sort(cmp);
     const rowIx = new Map(rowsAll.map((r, i) => [r, i]));
-    // order: start with the largest way; then the order with the least bend (rows moved x thickness)
-    const mid = (b) =>
-      d3.mean(
-        b.nums.filter((n) => rowIx.has(n)),
-        (n) => rowIx.get(n)
-      );
+    // the bend between two ways: rows moved x thickness. A group that holds the same number bends
+    // nothing, but it counts a little, so that ways with the same groups stand together.
+    const mid = (b) => d3.mean(b.nums, (n) => rowIx.get(n));
+    const apart = (A, B) =>
+      A.nums.some((n) => B.nums.includes(n))
+        ? 0
+        : d3.min(A.nums, (n) =>
+            d3.min(B.nums, (v) => Math.abs(rowIx.get(n) - rowIx.get(v)))
+          );
     const C = ways.map((_, a) =>
       ways.map((_, b) => {
         let t = 0;
@@ -544,79 +715,11 @@
             if (A || B) t += 3 * th;
             continue;
           }
-          t += th * Math.abs(mid(A) - mid(B));
+          t += th * (apart(A, B) + 0.1 * Math.abs(mid(A) - mid(B)));
         }
         return t;
       })
     );
-    const start = d3.maxIndex(ways, (w) => +w.bibles);
-    let order = [start];
-    const left = new Set(ways.map((_, i) => i));
-    left.delete(start);
-    while (left.size) {
-      const last = order[order.length - 1];
-      let best = null;
-      for (const j of left)
-        if (
-          best == null ||
-          C[last][j] < C[last][best] ||
-          (C[last][j] === C[last][best] && +ways[j].bibles > +ways[best].bibles)
-        )
-          best = j;
-      order.push(best);
-      left.delete(best);
-    }
-    for (let pass = 0, better = true; better && pass < 40; pass++) {
-      better = false;
-      for (let i = 1; i < order.length - 1; i++)
-        for (let j = i + 1; j < order.length; j++) {
-          const a = order[i - 1],
-            b = order[i],
-            c = order[j],
-            d = order[j + 1];
-          const delta = C[a][c] - C[a][b] + (d == null ? 0 : C[b][d] - C[c][d]);
-          if (delta < -1e-9) {
-            order = [
-              ...order.slice(0, i),
-              ...order.slice(i, j + 1).reverse(),
-              ...order.slice(j + 1)
-            ];
-            better = true;
-          }
-        }
-    }
-    // what changes from the column on the left
-    const lab = (b) => (b ? show(b.label) : 'left out');
-    const refs = (b) => b.atoms.map((x) => x.short).join(' + ');
-    const changes = order.map((wi, k) => {
-      if (!k) return [];
-      const pw = order[k - 1],
-        out = [],
-        seen = new Set();
-      for (const a of atoms) {
-        const A = where[pw].get(a.id),
-          B = where[wi].get(a.id);
-        if (!A && !B) continue;
-        let s;
-        if (!B) s = `${a.short} left out`;
-        else if (!A) s = `${a.short} added as ${lab(B)}`;
-        else if (A.label === B.label && A.atoms.length === B.atoms.length)
-          continue;
-        else if (B.atoms.length > 1 && B.atoms.length >= A.atoms.length)
-          s = `${lab(B)} = ${refs(B)}`;
-        else if (A.atoms.length > 1)
-          s = `${lab(A)} splits: ${A.atoms
-            .map((x) => lab(where[wi].get(x.id)))
-            .filter((v, i, z) => z.indexOf(v) === i)
-            .join(' + ')}`;
-        else s = `${lab(A)} → ${lab(B)}`;
-        if (!seen.has(s)) {
-          seen.add(s);
-          out.push(s);
-        }
-      }
-      return out;
-    });
     let rowH = 36;
     for (const bs of boxes)
       for (const b of bs)
@@ -639,8 +742,7 @@
       where,
       rowsAll,
       rowIx,
-      order,
-      changes,
+      near: leastBend(C, ways),
       rowH,
       C,
       firstRow: rowIx.has(u0) ? rowIx.get(u0) : 0
@@ -648,12 +750,22 @@
     flowCache.set(rid, m);
     return m;
   }
+  // one place with its columns in the order that the reader picked
+  function inOrder(m, sort) {
+    const order = sort === 'near' ? m.near : pickedOrder(sort, m.C, m.ways);
+    return {
+      ...m,
+      order,
+      changes: changesOf(order, m.atoms, m.where, () => false),
+      rows: rowsOf(order, m.atoms, m.where, m.rowIx)
+    };
+  }
 
   // Stacked places: one set of columns for all of them. A column is a group of Bibles that numbers
   // every place on view in the same way, so a column holds the same Bibles in every band. Where the
   // Bibles of a column do not have a place, that band leaves the column empty.
   const comboCols = new Map();
-  function sameColumns(models, sbRows, bbRows) {
+  function sameColumns(models, sbRows, bbRows, sort) {
     const lang = new Map(bbRows.map((b) => [b.id, b.language || b.lang || '']));
     const rowOf = models.map((m) => {
       const mm = new Map();
@@ -710,50 +822,12 @@
     const C = cols.map((_, a) =>
       cols.map((_, b) => (a === b ? 0 : cost(a, b)))
     );
-    const start = d3.maxIndex(cols, (c) => c.bibles);
-    let order = [start];
-    const left = new Set(cols.map((_, i) => i));
-    left.delete(start);
-    while (left.size) {
-      const last = order[order.length - 1];
-      let best = null;
-      for (const j of left)
-        if (
-          best == null ||
-          C[last][j] < C[last][best] ||
-          (C[last][j] === C[last][best] && cols[j].bibles > cols[best].bibles)
-        )
-          best = j;
-      order.push(best);
-      left.delete(best);
-    }
-    for (
-      let pass = 0, better = true;
-      better && pass < (n > 300 ? 4 : 40);
-      pass++
-    ) {
-      better = false;
-      for (let i = 1; i < order.length - 1; i++)
-        for (let j = i + 1; j < order.length; j++) {
-          const a = order[i - 1],
-            b = order[i],
-            c = order[j],
-            d = order[j + 1];
-          const delta = C[a][c] - C[a][b] + (d == null ? 0 : C[b][d] - C[c][d]);
-          if (delta < -1e-9) {
-            order = [
-              ...order.slice(0, i),
-              ...order.slice(i, j + 1).reverse(),
-              ...order.slice(j + 1)
-            ];
-            better = true;
-          }
-        }
-    }
+    const order =
+      sort === 'near'
+        ? leastBend(C, cols, n > 300 ? 4 : 40)
+        : pickedOrder(sort, C, cols);
     comboCols.clear();
     for (const c of cols) comboCols.set(c.combo, c);
-    const lab = (b) => (b ? show(b.label) : 'left out');
-    const refs = (b) => b.atoms.map((x) => x.short).join(' + ');
     return models.map((m, p) => {
       const ways = order.map((ci) => {
         const c = cols[ci],
@@ -772,41 +846,16 @@
       const boxes = ways.map((w) => (w.wi < 0 ? [] : m.boxes[w.wi]));
       const where = ways.map((w) => (w.wi < 0 ? new Map() : m.where[w.wi]));
       const ord = ways.map((_, k) => k);
-      // what changes from the nearest column on the left that has the place
-      const changes = ord.map((k) => {
-        if (ways[k].absent) return [];
-        let pk = k - 1;
-        while (pk >= 0 && ways[pk].absent) pk--;
-        if (pk < 0) return [];
-        const out = [],
-          seen = new Set();
-        for (const a of m.atoms) {
-          const A = where[pk].get(a.id),
-            B = where[k].get(a.id);
-          if (!A && !B) continue;
-          let s;
-          if (!B) s = `${a.short} left out`;
-          else if (!A) s = `${a.short} added as ${lab(B)}`;
-          else if (A.label === B.label && A.atoms.length === B.atoms.length)
-            continue;
-          else if (B.atoms.length > 1 && B.atoms.length >= A.atoms.length)
-            s = `${lab(B)} = ${refs(B)}`;
-          else if (A.atoms.length > 1)
-            s = `${lab(A)} splits: ${A.atoms
-              .map((x) => lab(where[k].get(x.id)))
-              .filter((v, i, z) => z.indexOf(v) === i)
-              .join(' + ')}`;
-          else s = `${lab(A)} → ${lab(B)}`;
-          if (!seen.has(s)) {
-            seen.add(s);
-            out.push(s);
-          }
-        }
-        if (!out.length && pk < k - 1)
-          out.push('same as the last column with this place');
-        return out;
-      });
-      return { ...m, ways, boxes, where, order: ord, changes, combo: true };
+      return {
+        ...m,
+        ways,
+        boxes,
+        where,
+        order: ord,
+        changes: changesOf(ord, m.atoms, where, (k) => ways[k].absent),
+        rows: rowsOf(ord, m.atoms, where, m.rowIx),
+        combo: true
+      };
     });
   }
 
@@ -827,8 +876,18 @@
   function drawBand(wrap, m, picked, tip, multi, part = 'all', headTop = 0) {
     const zx = zoom.x,
       zy = zoom.y;
-    const { ways, atoms, boxes, where, rowsAll, rowIx, order, changes, rid } =
-      m;
+    const {
+      ways,
+      atoms,
+      boxes,
+      where,
+      rowsAll,
+      rowIx,
+      order,
+      changes,
+      rows,
+      rid
+    } = m;
     const nC = order.length;
     const colW = BASE_COL * zx,
       rowH = m.rowH * zy;
@@ -953,6 +1012,7 @@
       .attr('height', headH)
       .style('display', 'block');
     const cIn = Math.min(2, colW * 0.05);
+    const most = d3.max(ways, (w) => +w.bibles);
     (part === 'body' ? [] : order).forEach((wi, k) => {
       const r = ways[wi],
         sel = isPicked(r),
@@ -978,7 +1038,9 @@
                     String(r.example || ''),
                     k
                       ? 'Changes from the column on the left:'
-                      : 'The largest group of Bibles',
+                      : +r.bibles === most
+                        ? 'The largest group of Bibles'
+                        : '',
                     ...ch.slice(0, 12),
                     ch.length > 12 ? `and ${ch.length - 12} more` : '',
                     'Click to list the Bibles'
@@ -1024,7 +1086,9 @@
               ? ['not in this place']
               : k
                 ? ch.slice(0, 4)
-                : ['most Bibles'];
+                : +r.bibles === most
+                  ? ['most Bibles']
+                  : [];
         lines.forEach((t, i) => {
           const s =
             i === 3 && ch.length > 4 ? `+${ch.length - 3} more changes` : t;
@@ -1101,11 +1165,66 @@
     const at = order.map(() => new Map());
     const boxG = svg.append('g');
     const pills = colW >= 46 && rowH >= 22;
+    const inset = Math.min(3, rowH * 0.1);
+    const gapA = Math.min(4, rowH * 0.08);
+    // the height of each line on a row. The pieces that most Bibles give this number have one fixed height,
+    // so their lines stay level; other pieces go above or below them, in the order of the text.
+    const stack = (row, list) => {
+      const top = rowY(row) + inset + (pills ? 20 : 0),
+        end = rowY(row) + rowH - inset;
+      const tot = d3.sum(list, thick) + gapA * Math.max(0, list.length - 1);
+      let yy = Math.max(top, (top + end) / 2 - tot / 2);
+      if (yy + tot > end - 1) yy = Math.max(top, end - 1 - tot);
+      const out = new Map();
+      for (const a of list) {
+        const t = thick(a);
+        out.set(a.id, yy + t / 2);
+        yy += t + gapA;
+      }
+      return { out, top, end };
+    };
+    const ownY = new Map();
+    const heights = (row, list) => {
+      const free = stack(row, list);
+      const own = list.filter((a) => a.home === row);
+      if (!own.length) return free.out;
+      if (!ownY.has(row))
+        ownY.set(
+          row,
+          stack(
+            row,
+            atoms.filter((a) => a.home === row)
+          ).out
+        );
+      const fixed = ownY.get(row),
+        out = new Map(own.map((a) => [a.id, fixed.get(a.id)]));
+      const i0 = list.indexOf(own[0]),
+        i1 = list.indexOf(own[own.length - 1]);
+      if (i1 - i0 + 1 !== own.length) return free.out;
+      // the other pieces, from the fixed line outward (dir -1 = up, 1 = down); false = no room for them
+      const beside = (near, others, dir, edge) => {
+        let y = fixed.get(near.id) + (dir * thick(near)) / 2;
+        const gap = Math.min(
+          gapA,
+          (Math.abs(edge - y) - d3.sum(others, thick)) / (others.length || 1)
+        );
+        if (gap < 0.5 * ts) return !others.length;
+        for (const a of others) {
+          const t = thick(a);
+          out.set(a.id, y + dir * (gap + t / 2));
+          y += dir * (gap + t);
+        }
+        return true;
+      };
+      return beside(own[0], list.slice(0, i0).reverse(), -1, free.top - 1) &&
+        beside(own[own.length - 1], list.slice(i1 + 1), 1, free.end + 1)
+        ? out
+        : free.out;
+    };
     order.forEach((wi, k) => {
       const r = ways[wi];
       for (const b of boxes[wi]) {
         const ys = b.nums.filter((n) => rowIx.has(n)).map(rowY);
-        const inset = Math.min(3, rowH * 0.1);
         const yA = Math.min(...ys) + inset,
           yB = Math.max(...ys) + rowH - inset;
         const st = KIND[b.kind];
@@ -1145,7 +1264,6 @@
           )
           .style('stroke-opacity', b.kind === 'same' ? 0.5 : 0.95)
           .style('stroke-dasharray', pills ? st.dash || null : null);
-        let top = yA;
         if (pills) {
           const l = show(b.label),
             pw = Math.min(colW - 24, l.length * 5.9 + 10);
@@ -1171,18 +1289,9 @@
                 ? l.slice(0, Math.max(1, Math.floor((colW - 34) / 5.9))) + '…'
                 : l
             );
-          top = yA + 20;
         }
-        const gapA = Math.min(4, rowH * 0.08);
-        const tot =
-          d3.sum(b.atoms, thick) + gapA * Math.max(0, b.atoms.length - 1);
-        let yy = Math.max(top, (top + yB) / 2 - tot / 2);
-        if (yy + tot > yB - 1) yy = Math.max(top, yB - 1 - tot);
-        for (const a of b.atoms) {
-          const t = thick(a);
-          at[k].set(a.id, yy + t / 2);
-          yy += t + gapA;
-        }
+        for (const [row, list] of d3.group(b.atoms, (a) => rows[k].get(a.id)))
+          for (const [id, y] of heights(row, list)) at[k].set(id, y);
       }
     });
     const lineG = svg.append('g').style('fill', 'none');
@@ -1305,7 +1414,7 @@
   function drawFlow(el, o) {
     const { models, picked } = o;
     const multi = models.length > 1;
-    const key = models.map((m) => m.rid).join('+');
+    const key = models.map((m) => m.rid).join('+') + '|' + sortBy();
     el.replaceChildren();
     el.style.minHeight = '0';
     const bar = document.createElement('div');
@@ -1590,24 +1699,27 @@
         const SB = dash.data('strataBibles'),
           BB = dash.data('bibles');
         if (vz.bad(el, SB) || vz.bad(el, BB)) return;
-        const ms = sameColumns(models, SB.data, BB.data);
+        const ms = sameColumns(models, SB.data, BB.data, sortBy());
         const pc = dash.params().strataCombo;
         return drawFlow(el, { models: ms, picked: pc ? { combo: pc } : null });
       }
       const pr = dash.params().strataRowRegion || rid;
       return drawFlow(el, {
-        models,
+        models: models.map((m) => inOrder(m, sortBy())),
         picked: picked == null ? null : { rid: pr, row: picked }
       });
     }
 
-    // columns in the order of the family tree
-    const root = treeOf(ways, units.length);
-    const order = root.leaves;
+    // columns in the order of the family tree, or in the order that the reader picked (then without a tree)
+    const sort = sortBy();
+    const root = sort === 'near' ? treeOf(ways, units.length) : null;
+    const order = root
+      ? root.leaves
+      : pickedOrder(sort, flowModel({ units, ways, kindOf, rid }).C, ways);
     const nC = order.length;
     const textW = 220,
       gut = 22,
-      treeH = Math.min(120, 40 + nC * 6),
+      treeH = root ? Math.min(120, 40 + nC * 6) : 0,
       headH = 40,
       top = 22;
     const w0 = el.clientWidth || 1100;
@@ -1717,61 +1829,63 @@
     });
 
     // the family tree over the columns
-    const hMax = root.h || 1;
-    const ty = (h) => top + 4 + (treeH - 20) * (1 - h / hMax);
-    const pos = new Map();
-    const tg = svg
-      .append('g')
-      .style('fill', 'none')
-      .style('stroke', 'var(--cds-chart-axis, #9a9a9a)')
-      .style('stroke-linecap', 'round');
-    const place = (nd) => {
-      if (!nd.kids) {
-        const k = order.indexOf(nd.leaves[0]);
-        const p = { x: cx(k) + colW / 2, y: top + treeH - 10 };
+    if (root) {
+      const hMax = root.h || 1;
+      const ty = (h) => top + 4 + (treeH - 20) * (1 - h / hMax);
+      const pos = new Map();
+      const tg = svg
+        .append('g')
+        .style('fill', 'none')
+        .style('stroke', 'var(--cds-chart-axis, #9a9a9a)')
+        .style('stroke-linecap', 'round');
+      const place = (nd) => {
+        if (!nd.kids) {
+          const k = order.indexOf(nd.leaves[0]);
+          const p = { x: cx(k) + colW / 2, y: top + treeH - 10 };
+          pos.set(nd, p);
+          return p;
+        }
+        const ps = nd.kids.map(place),
+          yy = ty(nd.h),
+          x = (ps[0].x + ps[1].x) / 2;
+        nd.kids.forEach((kd, j) => {
+          const p = ps[j];
+          tg.append('path')
+            .attr(
+              'd',
+              `M${p.x},${p.y} C${p.x},${(p.y + yy) / 2} ${p.x},${yy} ${(p.x + x) / 2},${yy} L${x},${yy}`
+            )
+            .style('stroke-width', 1 + 1.6 * Math.log10(kd.n + 1))
+            .style('opacity', 0.75);
+        });
+        const p = { x, y: yy };
         pos.set(nd, p);
         return p;
-      }
-      const ps = nd.kids.map(place),
-        yy = ty(nd.h),
-        x = (ps[0].x + ps[1].x) / 2;
-      nd.kids.forEach((kd, j) => {
-        const p = ps[j];
-        tg.append('path')
-          .attr(
-            'd',
-            `M${p.x},${p.y} C${p.x},${(p.y + yy) / 2} ${p.x},${yy} ${(p.x + x) / 2},${yy} L${x},${yy}`
-          )
-          .style('stroke-width', 1 + 1.6 * Math.log10(kd.n + 1))
-          .style('opacity', 0.75);
-      });
-      const p = { x, y: yy };
-      pos.set(nd, p);
-      return p;
-    };
-    const rp = place(root);
-    tg.append('path')
-      .attr('d', `M${rp.x},${rp.y} L${rp.x},${top - 4}`)
-      .style('stroke-width', 1 + 1.6 * Math.log10(root.n + 1))
-      .style('opacity', 0.75);
-    const tl = svg
-      .append('text')
-      .attr('x', 0)
-      .attr('y', top + treeH / 2 - 6)
-      .style('font-size', '11px');
-    tl.append('tspan')
-      .attr('x', 0)
-      .style('font-weight', '600')
-      .style('fill', 'var(--color-fg)')
-      .text('Ways of numbering, as a family tree');
-    tl.append('tspan')
-      .attr('x', 0)
-      .attr('dy', 14)
-      .text('Near columns differ little. A thick');
-    tl.append('tspan')
-      .attr('x', 0)
-      .attr('dy', 14)
-      .text('branch holds many Bibles.');
+      };
+      const rp = place(root);
+      tg.append('path')
+        .attr('d', `M${rp.x},${rp.y} L${rp.x},${top - 4}`)
+        .style('stroke-width', 1 + 1.6 * Math.log10(root.n + 1))
+        .style('opacity', 0.75);
+      const tl = svg
+        .append('text')
+        .attr('x', 0)
+        .attr('y', top + treeH / 2 - 6)
+        .style('font-size', '11px');
+      tl.append('tspan')
+        .attr('x', 0)
+        .style('font-weight', '600')
+        .style('fill', 'var(--color-fg)')
+        .text('Ways of numbering, as a family tree');
+      tl.append('tspan')
+        .attr('x', 0)
+        .attr('dy', 14)
+        .text('Near columns differ little. A thick');
+      tl.append('tspan')
+        .attr('x', 0)
+        .attr('dy', 14)
+        .text('branch holds many Bibles.');
+    }
 
     // column heads
     order.forEach((wi, k) => {
@@ -2019,8 +2133,19 @@
                 : lab
             );
           if (kind !== 'gap')
-            for (const n of numbers(t))
-              if (!anchor[k].has(n)) anchor[k].set(n, py + pillH / 2);
+            numbers(t).forEach((n, q, all) => {
+              if (anchor[k].has(n)) return;
+              // a group such as 9:45-46 holds each of its numbers at the text of that number
+              let ay = py + pillH / 2;
+              if (all.length > 1 && T.length === 1 && kind !== 'added') {
+                const inside = units.slice(c[0], c[1] + 1).map(homeOf);
+                const i = all.every((x) => inside.includes(x))
+                  ? inside.indexOf(n)
+                  : Math.floor((q * inside.length) / all.length);
+                ay = uTop[c[0] + i] + 4 + Math.min(17, hU[c[0] + i] - 4) / 2;
+              }
+              anchor[k].set(n, ay);
+            });
         });
       }
     });

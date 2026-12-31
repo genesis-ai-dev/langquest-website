@@ -249,7 +249,7 @@
         display: inline-flex;
         gap: 8px;
         align-items: center;
-        margin: var(--cds-gap-sm) 0;
+        margin: var(--cds-gap-sm) var(--cds-gap-md) var(--cds-gap-sm) 0;
         font-size: var(--cds-font-size-body);
       }
       .vz .fl-scroll {
@@ -404,6 +404,7 @@
       }
       .vz .strata-pick {
         max-width: 100%;
+        white-space: nowrap;
       }
       .vz .strata-pick select {
         min-height: 36px;
@@ -731,10 +732,12 @@
             Each colored line is one piece of the text that no Bible divides
             into two verses. A thick line is a long piece. In "Verse numbers
             fixed", each row is one verse number, and each column is one way to
-            number the text. The lines move, join and split to reach the verse
-            that holds them in each column. The columns stand in the order that
-            makes the lines bend least, so each column differs little from its
-            left neighbor. The top of each column says what changes from that
+            number the text. A line stays level while its verse number stays the
+            same, also where a Bible groups verses, such as 9:45-46. A line
+            bends only where the text gets another verse number. At first, the
+            columns stand in the order that makes the lines bend least. Pick
+            another order in "Order of the columns", for example most Bibles
+            first. The top of each column says what changes from its left
             neighbor. Scroll sideways to see every way of numbering: the verse
             numbers and the column tops stay in view. Hold the pointer over a
             line to read its text in English, and the Bibles and languages of
@@ -749,6 +752,15 @@
               class="dash-select"
               data-draw="strata-pick"
               aria-label="Place"
+              data-source="strataRegions"
+            ></select
+          ></label>
+          <label class="strata-pick"
+            >Order of the columns
+            <select
+              class="dash-select"
+              data-draw="strata-sort"
+              aria-label="Order of the columns"
               data-source="strataRegions"
             ></select
           ></label>
