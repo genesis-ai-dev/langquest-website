@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
         destination: 'https://app.langquest.org/roadmap',
         permanent: false
       },
+      // The language explorer is a page of the LangQuest Next app too
+      {
+        source: '/:locale?/languages',
+        destination: 'https://app.langquest.org/languages',
+        permanent: false
+      },
       // This page has one address, with no language in it
       {
         source: '/:locale/versifications',
