@@ -211,6 +211,7 @@
       "home": "LangQuest home",
       "how": "How it works",
       "teams": "For teams",
+      "tools": "Tools",
       "login": "Log in",
       "getApp": "Get the app"
     },
@@ -311,6 +312,25 @@
       "support": "Support",
       "previous": "Previous LangQuest",
       "credit": "A contribution from Frontier R&D"
+    }
+  },
+  "tools": {
+    "meta": {
+      "title": "Tools for Bible translation | LangQuest",
+      "description": "Explore the languages of the world, and see how Bibles number their verses. Open the tools in your browser, with no account."
+    },
+    "title": "Tools for Bible translation",
+    "lede": "Open a tool in your browser. You do not need an account.",
+    "open": "Open",
+    "languages": {
+      "title": "Language explorer",
+      "text": "Search more than 8,000 languages and 13,000 dialects. See their names, their families and where they are on the globe.",
+      "alt": "A map of Papua New Guinea with a dot for each language."
+    },
+    "versifications": {
+      "title": "Versification explorer",
+      "text": "Bibles do not all number their verses the same way. See where more than 1,600 Bibles join, skip or move verses.",
+      "alt": "Colored lines show how verses of Jonah move between verse numbers in different Bibles."
     }
   }
 }

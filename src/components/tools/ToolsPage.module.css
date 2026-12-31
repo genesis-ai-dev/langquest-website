@@ -1,0 +1,119 @@
+/* The tools page (ToolsPage.tsx). Colors, type, menu and footer come from
+   the home page (next-home/NextHome.module.css). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.top {
+  background: #1c1440;
+  color: #fff;
+}
+
+.intro {
+  padding: 72px 0 80px;
+}
+
+/* .intro makes these stronger than the home page's h1 and h2 rules. */
+.intro .title.title {
+  max-width: 760px;
+  margin: 0 0 20px;
+  font-size: 60px;
+  line-height: 1.05;
+  white-space: normal;
+}
+
+.cards {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+  padding: 56px 0 96px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+}
+
+.card:hover {
+  border-color: var(--v);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 26px 28px 28px;
+  color: var(--dim);
+  font-size: 18px;
+}
+
+.words .name.name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  margin-top: auto;
+  padding: 0 26px;
+  border-radius: 99px;
+  background: var(--v);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+  }
+}
+
+@media (max-width: 720px) {
+  .intro {
+    padding: 36px 0 44px;
+  }
+
+  .intro .title.title {
+    margin-bottom: 14px;
+    font-size: 40px;
+  }
+
+  .cards {
+    gap: 20px;
+    padding: 28px 0 56px;
+  }
+
+  .words {
+    padding: 20px 20px 22px;
+    font-size: 17px;
+  }
+
+  .words .name.name {
+    font-size: 26px;
+  }
+}
